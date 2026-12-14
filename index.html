@@ -1,0 +1,68 @@
+<script>
+(() => {
+  const APP_URL = "https://caja.oldicaja.workers.dev/";
+  const installButton = document.getElementById("installButton");
+  const iosModal = document.getElementById("iosModal");
+  const continueButton = document.getElementById("continueButton");
+  const closeModal = document.getElementById("closeModal");
+
+  const ua = navigator.userAgent || "";
+
+  const isIOS =
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  const isAndroid = /Android/i.test(ua);
+
+  let deferredPrompt = null;
+
+  // Guardamos el evento cuando el navegador ofrece instalación.
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+  });
+
+  // El botón principal solo actúa cuando el usuario lo pulsa.
+  installButton.addEventListener("click", async () => {
+
+    // IPHONE / IPAD: mostrar instrucciones, sin redirigir.
+    if (isIOS) {
+      iosModal.classList.add("show");
+      return;
+    }
+
+    // ANDROID: utilizar instalación nativa si está disponible.
+    if (isAndroid && deferredPrompt) {
+      deferredPrompt.prompt();
+
+      const result = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+
+      if (result.outcome === "accepted") {
+        installButton.innerHTML = "Instalación iniciada";
+      }
+
+      return;
+    }
+
+    // OTROS NAVEGADORES O DISPOSITIVOS:
+    // abrir la aplicación, que gestionará su propia instalación.
+    window.location.href = APP_URL + "?install=1";
+  });
+
+  // En iPhone, el usuario continúa después de leer las instrucciones.
+  continueButton.addEventListener("click", () => {
+    window.location.href = APP_URL + "?install=1";
+  });
+
+  closeModal.addEventListener("click", () => {
+    iosModal.classList.remove("show");
+  });
+
+  iosModal.addEventListener("click", (event) => {
+    if (event.target === iosModal) {
+      iosModal.classList.remove("show");
+    }
+  });
+})();
+</script>
