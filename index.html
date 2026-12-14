@@ -85,9 +85,8 @@
     details[open]>summary::before{content:"▾"}
     details>summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:5px}
     @media(min-width:420px){.metric .value{font-size:26px}}
-
-    /* PANTALLA PÚBLICA DE INSTALACIÓN — diseño aprobado (segunda referencia) */
-    /* PANTALLA PÚBLICA DE INSTALACIÓN — diseño aprobado (segunda referencia) */
+    
+   /* PANTALLA PÚBLICA DE INSTALACIÓN — diseño responsive */
 .welcome-screen{
   position:fixed;
   inset:0;
@@ -102,48 +101,227 @@
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   background:#fff;
-  padding:0
+  padding:0;
 }
 
 .welcome-card{
   width:100%;
-  max-width:560px;
+  max-width:650px;
   min-height:100dvh;
   height:auto;
   flex:0 0 auto;
-  padding:calc(26px + env(safe-area-inset-top)) 28px calc(24px + env(safe-area-inset-bottom));
+  padding:
+    clamp(10px,3dvh,26px)
+    clamp(18px,5vw,44px)
+    clamp(12px,2.5dvh,24px);
   text-align:center;
   background:#fff;
   display:flex;
   flex-direction:column;
   justify-content:flex-start;
-  align-items:stretch
+  align-items:stretch;
 }
-    .welcome-brand{font-size:clamp(54px,13vw,78px);line-height:1;font-weight:950;letter-spacing:5px;color:#111827;margin-top:8px}
-    .welcome-subtitle{font-size:clamp(30px,7vw,42px);line-height:1.15;font-weight:900;letter-spacing:8px;color:#c49400}
-    .welcome-lock{font-size:clamp(62px,15vw,86px);line-height:1;margin:30px 0 24px;color:#c49400}
-    .welcome-card h2{font-size:clamp(25px,6vw,32px);line-height:1.18;font-weight:850;color:#10224d;margin:0 0 28px}
-    .welcome-card p{color:#10224d;font-size:clamp(18px,4.7vw,23px);line-height:1.42;margin:0 0 28px}
-    #welcomeAccess{width:100%;min-height:64px;padding:12px 18px;border:0;border-radius:999px;background:#20232b;color:#fff;font-size:clamp(20px,5.2vw,26px);font-weight:850;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:18px;box-shadow:0 2px 3px #0002}
-    .download-icon{width:38px;height:38px;flex:0 0 38px}
-    .button-separator{height:42px;width:3px;background:#fff;opacity:.95}
-    .welcome-divider{height:3px;background:#e4e4e4;margin:30px 0 26px;flex:0 0 auto}
-    .welcome-privacy{font-size:clamp(17px,4.4vw,21px);line-height:1.55;color:#10224d}
-    .welcome-privacy strong{display:block;font-weight:850;margin-bottom:16px}
-    .welcome-privacy p{font-size:inherit;line-height:1.55;margin:0;color:#10224d}
-    .welcome-help{margin-top:42px;font-size:clamp(18px,4.5vw,22px);line-height:1.45;color:#10224d}
-    .welcome-help a{display:inline-block;margin-top:8px;color:#087343;text-decoration:none;font-weight:800}
-    .welcome-signature{margin-top:42px;color:#bd9000;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:clamp(34px,8vw,48px)}
-    .install-status{min-height:0;font-size:14px!important;color:#687386!important;margin:12px 0 0!important}
-    .install-modal{display:none;position:fixed;inset:0;z-index:100001;background:rgba(8,12,20,.62);padding:20px;align-items:center;justify-content:center}
-    .install-modal.show{display:flex}
-    .install-modal-card{width:100%;max-width:390px;background:#fff;border-radius:20px;padding:24px;box-shadow:0 18px 55px rgba(0,0,0,.25);text-align:left}
-    .install-modal-card h2{margin:0 0 14px;font-size:22px;color:#111827}
-    .install-modal-card p{color:#344054;font-size:16px;line-height:1.6;margin:0 0 12px}
-    .install-modal-card button{width:100%;border:0;border-radius:999px;padding:14px;background:#20232b;color:#fff;font-size:16px;font-weight:700;margin-top:10px}
-    .ios-share{color:#287bd1;font-size:23px;font-weight:800}
-    @media(min-width:700px){.welcome-card{max-width:650px;padding-left:44px;padding-right:44px}.welcome-brand{font-size:76px}.welcome-subtitle{font-size:42px}.welcome-lock{margin-top:30px;margin-bottom:24px}}
 
+.welcome-brand{
+  font-size:clamp(42px,10vw,78px);
+  line-height:1;
+  font-weight:950;
+  letter-spacing:5px;
+  color:#111827;
+  margin-top:clamp(2px,1dvh,8px);
+}
+
+.welcome-subtitle{
+  font-size:clamp(24px,6vw,42px);
+  line-height:1.15;
+  font-weight:900;
+  letter-spacing:clamp(4px,1.5vw,8px);
+  color:#c49400;
+}
+
+.welcome-lock{
+  font-size:clamp(42px,11dvh,86px);
+  line-height:1;
+  margin:clamp(8px,2.8dvh,30px) 0 clamp(6px,2dvh,24px);
+  color:#c49400;
+}
+
+.welcome-card h2{
+  font-size:clamp(21px,4.2vw,32px);
+  line-height:1.18;
+  font-weight:850;
+  color:#10224d;
+  margin:0 0 clamp(12px,2.8dvh,28px);
+}
+
+.welcome-card p{
+  color:#10224d;
+  font-size:clamp(15px,2.5dvh,23px);
+  line-height:1.42;
+  margin:0 0 clamp(12px,2.8dvh,28px);
+}
+
+#welcomeAccess{
+  width:100%;
+  min-height:clamp(52px,8dvh,64px);
+  padding:10px 18px;
+  border:0;
+  border-radius:999px;
+  background:#20232b;
+  color:#fff;
+  font-size:clamp(17px,2.8dvh,26px);
+  font-weight:850;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(10px,3vw,18px);
+  box-shadow:0 2px 3px #0002;
+}
+
+.download-icon{
+  width:clamp(28px,5dvh,38px);
+  height:clamp(28px,5dvh,38px);
+  flex:0 0 auto;
+}
+
+.button-separator{
+  height:clamp(30px,5.5dvh,42px);
+  width:3px;
+  background:#fff;
+  opacity:.95;
+}
+
+.welcome-divider{
+  height:3px;
+  background:#e4e4e4;
+  margin:clamp(12px,3dvh,30px) 0 clamp(10px,2.5dvh,26px);
+  flex:0 0 auto;
+}
+
+.welcome-privacy{
+  font-size:clamp(14px,2.3dvh,21px);
+  line-height:1.5;
+  color:#10224d;
+}
+
+.welcome-privacy strong{
+  display:block;
+  font-weight:850;
+  margin-bottom:clamp(8px,1.8dvh,16px);
+}
+
+.welcome-privacy p{
+  font-size:inherit;
+  line-height:1.5;
+  margin:0;
+  color:#10224d;
+}
+
+.welcome-help{
+  margin-top:clamp(12px,4dvh,42px);
+  font-size:clamp(15px,2.5dvh,22px);
+  line-height:1.45;
+  color:#10224d;
+}
+
+.welcome-help a{
+  display:inline-block;
+  margin-top:8px;
+  color:#087343;
+  text-decoration:none;
+  font-weight:800;
+}
+
+.welcome-signature{
+  margin-top:clamp(12px,4dvh,42px);
+  color:#bd9000;
+  font-family:Georgia,serif;
+  font-style:italic;
+  font-weight:bold;
+  font-size:clamp(28px,5.5dvh,48px);
+}
+
+.install-status{
+  min-height:0;
+  font-size:14px!important;
+  color:#687386!important;
+  margin:12px 0 0!important;
+}
+
+/* Pantallas especialmente pequeñas o de poca altura */
+@media(max-height:700px){
+  .welcome-card{
+    padding-top:10px;
+    padding-bottom:12px;
+  }
+  .welcome-lock{
+    margin-top:8px;
+    margin-bottom:8px;
+  }
+  .welcome-help,
+  .welcome-signature{
+    margin-top:12px;
+  }
+  .welcome-divider{
+    margin-top:12px;
+    margin-bottom:12px;
+  }
+}
+
+.install-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100001;
+  background:rgba(8,12,20,.62);
+  padding:20px;
+  align-items:center;
+  justify-content:center;
+}
+
+.install-modal.show{display:flex}
+
+.install-modal-card{
+  width:100%;
+  max-width:390px;
+  background:#fff;
+  border-radius:20px;
+  padding:24px;
+  box-shadow:0 18px 55px rgba(0,0,0,.25);
+  text-align:left;
+}
+
+.install-modal-card h2{
+  margin:0 0 14px;
+  font-size:22px;
+  color:#111827;
+}
+
+.install-modal-card p{
+  color:#344054;
+  font-size:16px;
+  line-height:1.6;
+  margin:0 0 12px;
+}
+
+.install-modal-card button{
+  width:100%;
+  border:0;
+  border-radius:999px;
+  padding:14px;
+  background:#20232b;
+  color:#fff;
+  font-size:16px;
+  font-weight:700;
+  margin-top:10px;
+}
+
+.ios-share{
+  color:#287bd1;
+  font-size:23px;
+  font-weight:800;
+}
   </style>
 </head>
 <body>
