@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#111827">
   <meta name="description" content="OLDI Caja Pública: control diario de servicios, efectivo y ganancias.">
-  <meta name="oldi-build" content="2026-12-14-public-01">
+  <meta name="oldi-build" content="2026-12-14-public-02">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -86,123 +86,33 @@
     details>summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:5px}
     @media(min-width:420px){.metric .value{font-size:26px}}
 
-    /* PANTALLA DE BIENVENIDA OLDI */
-    .welcome-screen {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      z-index: 99999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow-y: auto;
-      padding: 0;
-      background: #ffffff;
-    }
-    .welcome-card {
-      width: 100%;
-      max-width: 100%;
-      height: 100%;
-      min-height: 100dvh;
-      padding: 30px 20px calc(20px + env(safe-area-inset-bottom));
-      text-align: center;
-      background: #ffffff;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .welcome-brand {
-      font-size: 42px;
-      font-weight: 900;
-      letter-spacing: 5px;
-      color: #20232b;
-    }
-    .welcome-subtitle {
-      color: #b58a00;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 7px;
-    }
-    .welcome-lock {
-      font-size: 40px;
-      margin: 25px 0 12px;
-    }
-    .welcome-card h2 {
-      font-size: 24px;
-      margin: 10px 0;
-    }
-    .welcome-card p {
-      color: #687386;
-      font-size: 15px;
-      line-height: 1.6;
-    }
-    #welcomeAccess {
-      width: 100%;
-      padding: 16px;
-      border: 0;
-      border-radius: 12px;
-      background: #20232b;
-      color: white;
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .welcome-divider {
-      height: 1px;
-      background: #dedfe2;
-      margin: 22px 0;
-    }
-    .welcome-privacy {
-      font-size: 15px;
-      color: #303744;
-      line-height: 1.5;
-    }
-    .welcome-help {
-      margin-top: 22px;
-      font-size: 14px;
-      color: #687386;
-    }
-    .welcome-help a {
-      display: inline-block;
-      margin-top: 7px;
-      color: #176b45;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .welcome-signature {
-      margin-top: 24px;
-      color: #b58a00;
-      font-family: Georgia,serif;
-      font-style: italic;
-      font-weight: bold;
-      font-size: 19px;
-    }
-
-    /* Pantalla pública de instalación */
-    .public-install-card { max-width: 410px; }
-    .public-install-card .welcome-lock {
-      width: 58px; height: 58px; margin: 24px auto 16px;
-      display:flex; align-items:center; justify-content:center;
-      border-radius:18px; background:#f3e7bd; color:#8b6900;
-      font-size:42px; font-weight:800;
-    }
-    .public-install-card h2 { margin: 8px 0 12px; font-size:23px; }
-    .public-install-card p { line-height:1.6; }
-    #welcomeAccess { margin-top:12px; }
-    .install-status { min-height:20px; font-size:13px!important; color:#687386; }
-    .install-modal { display:none; position:fixed; inset:0; z-index:9999; background:rgba(8,12,20,.62); padding:20px; align-items:center; justify-content:center; }
-    .install-modal.show { display:flex; }
-    .install-modal-card { width:100%; max-width:360px; background:#fff; border-radius:20px; padding:24px; box-shadow:0 18px 55px rgba(0,0,0,.25); }
-    .install-modal-card h2 { margin:0 0 14px; font-size:21px; }
-    .install-modal-card p { color:#536174; font-size:15px; line-height:1.65; }
-    .install-modal-card button { width:100%; border:0; border-radius:999px; padding:14px; background:#20232b; color:#fff; font-size:16px; font-weight:700; margin-top:10px; }
-    .ios-share { color:#287bd1; font-size:23px; font-weight:800; }
+    /* PANTALLA PÚBLICA DE INSTALACIÓN — diseño aprobado (segunda referencia) */
+    .welcome-screen{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:99999;display:flex;align-items:center;justify-content:center;overflow-y:auto;background:#fff;padding:0}
+    .welcome-card{width:100%;max-width:560px;min-height:100%;padding:calc(26px + env(safe-area-inset-top)) 28px calc(24px + env(safe-area-inset-bottom));text-align:center;background:#fff;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+    .welcome-brand{font-size:clamp(54px,13vw,78px);line-height:1;font-weight:950;letter-spacing:5px;color:#111827;margin-top:8px}
+    .welcome-subtitle{font-size:clamp(30px,7vw,42px);line-height:1.15;font-weight:900;letter-spacing:8px;color:#c49400}
+    .welcome-lock{font-size:clamp(62px,15vw,86px);line-height:1;margin:30px 0 24px;color:#c49400}
+    .welcome-card h2{font-size:clamp(25px,6vw,32px);line-height:1.18;font-weight:850;color:#10224d;margin:0 0 28px}
+    .welcome-card p{color:#10224d;font-size:clamp(18px,4.7vw,23px);line-height:1.42;margin:0 0 28px}
+    #welcomeAccess{width:100%;min-height:64px;padding:12px 18px;border:0;border-radius:999px;background:#20232b;color:#fff;font-size:clamp(20px,5.2vw,26px);font-weight:850;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:18px;box-shadow:0 2px 3px #0002}
+    .download-icon{width:38px;height:38px;flex:0 0 38px}
+    .button-separator{height:42px;width:3px;background:#fff;opacity:.95}
+    .welcome-divider{height:3px;background:#e4e4e4;margin:30px 0 26px;flex:0 0 auto}
+    .welcome-privacy{font-size:clamp(17px,4.4vw,21px);line-height:1.55;color:#10224d}
+    .welcome-privacy strong{display:block;font-weight:850;margin-bottom:16px}
+    .welcome-privacy p{font-size:inherit;line-height:1.55;margin:0;color:#10224d}
+    .welcome-help{margin-top:42px;font-size:clamp(18px,4.5vw,22px);line-height:1.45;color:#10224d}
+    .welcome-help a{display:inline-block;margin-top:8px;color:#087343;text-decoration:none;font-weight:800}
+    .welcome-signature{margin-top:42px;color:#bd9000;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:clamp(34px,8vw,48px)}
+    .install-status{min-height:0;font-size:14px!important;color:#687386!important;margin:12px 0 0!important}
+    .install-modal{display:none;position:fixed;inset:0;z-index:100001;background:rgba(8,12,20,.62);padding:20px;align-items:center;justify-content:center}
+    .install-modal.show{display:flex}
+    .install-modal-card{width:100%;max-width:390px;background:#fff;border-radius:20px;padding:24px;box-shadow:0 18px 55px rgba(0,0,0,.25);text-align:left}
+    .install-modal-card h2{margin:0 0 14px;font-size:22px;color:#111827}
+    .install-modal-card p{color:#344054;font-size:16px;line-height:1.6;margin:0 0 12px}
+    .install-modal-card button{width:100%;border:0;border-radius:999px;padding:14px;background:#20232b;color:#fff;font-size:16px;font-weight:700;margin-top:10px}
+    .ios-share{color:#287bd1;font-size:23px;font-weight:800}
+    @media(min-width:700px){.welcome-card{max-width:650px;padding-left:44px;padding-right:44px}.welcome-brand{font-size:76px}.welcome-subtitle{font-size:42px}.welcome-lock{margin-top:30px;margin-bottom:24px}}
 
   </style>
 </head>
@@ -213,14 +123,13 @@
     <div class="welcome-card public-install-card">
       <div class="welcome-brand">OLDI</div>
       <div class="welcome-subtitle">CAJA</div>
-      <div class="welcome-lock" aria-hidden="true">⇩</div>
-      <h2>Instala OLDI Caja</h2>
-      <p id="installDescription">Para empezar a utilizar OLDI Caja, pulsa el botón instalar y añádela a tu pantalla de inicio.</p>
-      <button id="welcomeAccess" type="button">Instalar · OLDI Caja</button>
+      <div class="welcome-lock" aria-hidden="true">🔒</div>
+      <h2>Para empezar a utilizar OLDI Caja, pulsa el botón instalar para añadirla en tu pantalla.</h2>
+      <button id="welcomeAccess" type="button"><svg class="download-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v21m-9-9 9 10 9-10M5 27v8h30v-8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="button-separator" aria-hidden="true"></span><span>Instalar · OLDI Caja</span></button>
       <div class="welcome-divider"></div>
       <div class="welcome-privacy">
-        🛡️ <strong>Tus datos se guardan en este dispositivo</strong>
-        <p>La información de tu actividad se almacena en este dispositivo. Cada persona utiliza su propio espacio de datos.</p>
+        <strong>🛡️ Tus datos se guardan en este dispositivo</strong>
+        <p>Tus datos se almacenan de forma privada en tu dispositivo. Ningún otro usuario de la aplicación, ni siquiera el administrador, puede ver tu actividad.</p>
       </div>
       <div class="welcome-help">
         <div>¿Necesitas ayuda?</div>
@@ -232,10 +141,9 @@
   </section>
 
   <div id="iosInstallModal" class="install-modal" aria-hidden="true">
-    <div class="install-modal-card">
-      <h2>Instalar OLDI Caja en iPhone</h2>
-      <p>Abre esta página en <strong>Safari</strong>. Pulsa <strong>Compartir</strong> <span class="ios-share">↑</span> y selecciona <strong>Añadir a pantalla de inicio</strong>.</p>
-      <p>Confirma con <strong>Añadir</strong>. Después abre OLDI Caja desde el nuevo icono de tu pantalla de inicio.</p>
+    <div class="install-modal-card" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle">
+      <h2 id="installHelpTitle">Instalar OLDI Caja</h2>
+      <p id="installHelpText">En Safari, pulsa <strong>Compartir</strong> <span class="ios-share">↑</span> y selecciona <strong>Añadir a pantalla de inicio</strong>. Después pulsa <strong>Añadir</strong> y abre OLDI Caja desde su icono.</p>
       <button type="button" id="closeIosInstall">Entendido</button>
     </div>
   </div>
@@ -390,74 +298,42 @@
       });
     }
 
-    // ACCESO PÚBLICO: solo se muestra la aplicación cuando está instalada.
+    // ACCESO PÚBLICO: la aplicación solo se muestra desde el icono instalado.
     (() => {
-      const installButton = document.getElementById('welcomeAccess');
-      const welcomeScreen = document.getElementById('welcomeScreen');
-      const appContent = document.getElementById('appContent');
-      const status = document.getElementById('installStatus');
-      const iosModal = document.getElementById('iosInstallModal');
-      const closeIos = document.getElementById('closeIosInstall');
-      const ua = navigator.userAgent || '';
-      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isAndroid = /Android/i.test(ua);
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
-      let installPrompt = null;
-
-      function showInstalledApp() {
-        welcomeScreen.style.display = 'none';
-        appContent.style.display = 'block';
-        window.scrollTo(0, 0);
-      }
-      if (isStandalone) showInstalledApp();
-      else {
-        welcomeScreen.style.display = 'flex';
-        appContent.style.display = 'none';
-      }
-
-      window.addEventListener('beforeinstallprompt', event => {
-        event.preventDefault();
-        installPrompt = event;
-      });
-
-      installButton.addEventListener('click', async () => {
-        if (isStandalone) { showInstalledApp(); return; }
-        if (isIOS) {
-          iosModal.classList.add('show');
-          iosModal.setAttribute('aria-hidden', 'false');
+      const installButton=document.getElementById('welcomeAccess');
+      const welcomeScreen=document.getElementById('welcomeScreen');
+      const appContent=document.getElementById('appContent');
+      const status=document.getElementById('installStatus');
+      const helpModal=document.getElementById('iosInstallModal');
+      const helpText=document.getElementById('installHelpText');
+      const closeHelp=document.getElementById('closeIosInstall');
+      const ua=navigator.userAgent||'';
+      const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      const isAndroid=/Android/i.test(ua);
+      const isMac=/Macintosh|Mac OS X/i.test(ua)&&!isIOS;
+      const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+      let installPrompt=null;
+      function showApp(){welcomeScreen.style.display='none';appContent.style.display='block';window.scrollTo(0,0)}
+      function showHelp(message){helpText.innerHTML=message;helpModal.classList.add('show');helpModal.setAttribute('aria-hidden','false')}
+      if(standalone()) showApp(); else {welcomeScreen.style.display='flex';appContent.style.display='none'}
+      window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event});
+      installButton.addEventListener('click',async()=>{
+        if(standalone()){showApp();return;}
+        if(installPrompt){
+          try{installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;
+            if(choice&&choice.outcome==='accepted'){status.textContent='Instalación aceptada. Abre OLDI Caja desde el icono de tu pantalla de inicio.';}
+            else{status.textContent='Puedes volver a pulsar Instalar cuando quieras.';}
+          }catch(e){status.textContent='Abre el menú del navegador y selecciona Instalar aplicación.';}
           return;
         }
-        if (installPrompt) {
-          installPrompt.prompt();
-          const choice = await installPrompt.userChoice;
-          installPrompt = null;
-          if (choice && choice.outcome === 'accepted') {
-            installButton.textContent = 'Instalación aceptada';
-            status.textContent = 'Cuando termine, abre OLDI Caja desde el icono que aparecerá en tu pantalla de inicio.';
-          } else {
-            status.textContent = 'Puedes volver a pulsar Instalar cuando quieras.';
-          }
-          return;
-        }
-        if (isAndroid) {
-          status.textContent = 'Si no aparece la ventana, abre el menú del navegador y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».';
-        } else {
-          status.textContent = 'Para utilizar OLDI Caja, instálala en tu dispositivo y ábrela desde su icono.';
-        }
+        if(isIOS){showHelp('En Safari, pulsa <strong>Compartir</strong> <span class="ios-share">↑</span> y selecciona <strong>Añadir a pantalla de inicio</strong>. Después pulsa <strong>Añadir</strong> y abre OLDI Caja desde su icono.');}
+        else if(isAndroid){showHelp('En Chrome, abre el menú <strong>⋮</strong> y pulsa <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>. Confirma la instalación y abre OLDI Caja desde el icono.');}
+        else if(isMac){showHelp('En Safari para Mac, abre el menú <strong>Archivo</strong> y selecciona <strong>Añadir al Dock</strong>, si aparece disponible. Después abre OLDI Caja desde el Dock.');}
+        else{showHelp('Abre esta página en Safari (iPhone) o Chrome (Android) y utiliza la opción <strong>Añadir a pantalla de inicio</strong> o <strong>Instalar aplicación</strong>.');}
       });
-      closeIos.addEventListener('click', () => {
-        iosModal.classList.remove('show');
-        iosModal.setAttribute('aria-hidden', 'true');
-      });
-      iosModal.addEventListener('click', event => {
-        if (event.target === iosModal) {
-          iosModal.classList.remove('show');
-          iosModal.setAttribute('aria-hidden', 'true');
-        }
-      });
-      window.addEventListener('appinstalled', () => {
-        status.textContent = 'OLDI Caja se ha instalado. Ábrela desde el icono de tu pantalla de inicio.';
-      });
+      closeHelp.addEventListener('click',()=>{helpModal.classList.remove('show');helpModal.setAttribute('aria-hidden','true')});
+      helpModal.addEventListener('click',e=>{if(e.target===helpModal){helpModal.classList.remove('show');helpModal.setAttribute('aria-hidden','true')}});
+      window.addEventListener('appinstalled',()=>{status.textContent='OLDI Caja se ha instalado. Ábrela desde el icono de tu pantalla de inicio.'});
     })();
 
     // LÓGICA PRINCIPAL DE LA APLICACIÓN
