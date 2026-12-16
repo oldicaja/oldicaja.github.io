@@ -393,7 +393,7 @@
   <label class="label" for="amount">Importe del servicio (€)</label>
   <input id="amount" class="input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ej. 18,50">
   <div class="buttons"><button class="btn cash" id="addCash">Efectivo</button><button class="btn cardpay" id="addCard">Tarjeta</button><button class="btn app-pay" id="addApp">Vía App</button></div>
-  <div class="buttons app-pay-options" id="appPayOptions" style="display:none"><button class="btn cardpay" id="appPayCard" type="button">Tarjeta</button><button class="btn cash" id="appPayCash" type="button">Efectivo</button><button class="btn app-pay" id="appPayPlatform" type="button">Cobrado por la App</button></div>
+  <!-- Las opciones de cobro de Vía App aparecen únicamente en esta ventana flotante -->
 </section>
       <section class="grid">
         <div class="metric"><div class="label">FACTURADO HOY</div><div class="value" id="billed">0,00 €</div></div>
@@ -435,6 +435,19 @@
     </div>
   </main>
 
+
+  <div id="appPayModal" class="percent-modal" aria-hidden="true">
+    <div class="percent-modal-card" role="dialog" aria-modal="true" aria-labelledby="appPayModalTitle">
+      <h2 id="appPayModalTitle">Tipo de cobro</h2>
+      <p class="hint">Selecciona cómo se ha cobrado este servicio de Vía App.</p>
+      <div class="percent-modal-actions" style="grid-template-columns:1fr">
+        <button class="btn secondary" id="appPayPlatform" type="button" style="width:100%">Vía App</button>
+        <button class="btn secondary" id="appPayCash" type="button" style="width:100%">Efectivo</button>
+        <button class="btn secondary" id="appPayCard" type="button" style="width:100%">Tarjeta</button>
+        <button class="btn secondary" id="closeAppPayModal" type="button" style="width:100%">Cancelar</button>
+      </div>
+    </div>
+  </div>
 
   <div id="appDetailsModal" class="percent-modal" aria-hidden="true">
     <div class="percent-modal-card" role="dialog" aria-modal="true" aria-labelledby="appDetailsTitle">
@@ -617,8 +630,20 @@
     const totals=d=>{let ss=d.services||[],b=ss.reduce((a,x)=>a+(+x.amount||0),0),c=ss.filter(x=>x.pay==='Efectivo').reduce((a,x)=>a+(+x.amount||0),0),card=ss.filter(x=>x.pay==='Tarjeta').reduce((a,x)=>a+(+x.amount||0),0),app=ss.filter(x=>String(x.pay||'').startsWith('Vía App')).reduce((a,x)=>a+(+x.amount||0),0),p=getPercent(b);return {billed:b,cash:c,card,app,pct:p,profit:Math.round(b*p*100)/100}};
     const save=()=>{localStorage.setItem(STORE,JSON.stringify(state));render()};
     function add(pay){if(!state.dayOpen){alert('Primero pulsa «Abrir nuevo día» para comenzar la jornada.');return}let a=Math.round(+$('amount').value*100)/100;if(!(a>0)){alert('Introduce un importe válido.');$('amount').focus();return}state.current.services.push({amount:a,pay,time:new Date().toISOString()});$('amount').value='';save()}
-    function addApp(){if(!state.dayOpen){alert('Primero pulsa «Abrir nuevo día» para comenzar la jornada.');return}$('appPayOptions').style.display='grid'}
-    function chooseAppPay(pay){const before=state.current.services.length;add(pay);if(state.current.services.length>before)$('appPayOptions').style.display='none'}
+    function addApp(){
+      if(!state.dayOpen){alert('Primero pulsa «Abrir nuevo día» para comenzar la jornada.');return}
+      $('appPayModal').classList.add('show');
+      $('appPayModal').setAttribute('aria-hidden','false');
+    }
+    function closeAppPayModal(){
+      $('appPayModal').classList.remove('show');
+      $('appPayModal').setAttribute('aria-hidden','true');
+    }
+    function chooseAppPay(pay){
+      const before=state.current.services.length;
+      add(pay);
+      if(state.current.services.length>before)closeAppPayModal();
+    }
     function closeDay(){if(!state.dayOpen){alert('No hay un día abierto para cerrar.');return}if(!state.current.services.length){alert('Añade al menos un servicio antes de cerrar el día.');return}if(!confirm('¿Cerrar esta jornada y guardarla?'))return;state.days.push({id:makeId('day'),date:state.current.date,closedAt:new Date().toISOString(),services:state.current.services.map(x=>({...x}))});state.current={date:state.current.date,services:[]};state.dayOpen=false;save()}
     function openNewDay(){
 if(state.current.services.length>0){
@@ -806,7 +831,7 @@ return ordered.map(x=>{
       return `<details style="padding:10px 0;border-bottom:2px solid #cfd5de"><summary style="font-size:20px;font-weight:800;color:var(--ink)"><strong>Año ${year}</strong></summary><div style="padding-left:10px;margin-top:8px">${monthsHtml}</div></details>`;
     }).join('') : '<div class="empty">Todavía no hay meses cerrados.</div>';
     bindAppDetailButtons($('monthHistory'));}
-    $('closeWeek').onclick=closeWeek;$('closeDay').onclick=closeDay;$('openNewDay').onclick=openNewDay;$('closeMonth').onclick=closeMonth;$('addCash').onclick=()=>add('Efectivo');$('addCard').onclick=()=>add('Tarjeta');$('addApp').onclick=addApp;$('appPayCard').onclick=()=>chooseAppPay('Vía App · Tarjeta');$('appPayCash').onclick=()=>chooseAppPay('Vía App · Efectivo');$('appPayPlatform').onclick=()=>chooseAppPay('Vía App · Cobrado por la App');$('amount').onkeydown=e=>{if(e.key==='Enter')add('Efectivo')};$('openSummaries').onclick=()=>{$('mainView').style.display='none';$('summaryView').style.display='block';window.scrollTo(0,0)};$('backMain').onclick=()=>{$('summaryView').style.display='none';$('mainView').style.display='block';window.scrollTo(0,0)};
+    $('closeWeek').onclick=closeWeek;$('closeDay').onclick=closeDay;$('openNewDay').onclick=openNewDay;$('closeMonth').onclick=closeMonth;$('addCash').onclick=()=>add('Efectivo');$('addCard').onclick=()=>add('Tarjeta');$('addApp').onclick=addApp;$('appPayCard').onclick=()=>chooseAppPay('Vía App · Tarjeta');$('appPayCash').onclick=()=>chooseAppPay('Vía App · Efectivo');$('appPayPlatform').onclick=()=>chooseAppPay('Vía App · Cobrado por la App');$('closeAppPayModal').onclick=closeAppPayModal;$('appPayModal').addEventListener('click',e=>{if(e.target===$('appPayModal'))closeAppPayModal()});$('amount').onkeydown=e=>{if(e.key==='Enter')add('Efectivo')};$('openSummaries').onclick=()=>{$('mainView').style.display='none';$('summaryView').style.display='block';window.scrollTo(0,0)};$('backMain').onclick=()=>{$('summaryView').style.display='none';$('mainView').style.display='block';window.scrollTo(0,0)};
      $('openPercentConfig').onclick=openPercentConfig;
      $('addPercentTier').onclick=()=>{
        const current=[...$('percentRows').querySelectorAll('[data-tier-row]')];
