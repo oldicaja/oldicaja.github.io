@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#111827">
   <meta name="description" content="OLDI Caja Pública: control diario de servicios, efectivo y ganancias.">
-  <meta name="oldi-build" content="2026-12-16-public-05">
+  <meta name="oldi-build" content="2026-12-16-public-06">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -75,7 +75,7 @@
 #mainView > .grid + .card {
   margin-top: 0 !important;
 }
-    .buttons{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.buttons .btn{padding:10px 6px;font-size:14px;min-height:44px}.app-pay{background:#626b75;color:#fff}.btn{border:0;border-radius:11px;padding:14px 10px;font-size:16px;font-weight:750;min-height:48px;cursor:pointer}.cash{background:#35d653;color:#000}.cardpay{background:#25a9f0;color:#000}.secondary{background:#f4f5f7;color:var(--ink);border:1px solid var(--line);padding:10px 12px;font-size:14px;min-height:40px}.day-actions{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:0 0 auto;min-width:0}.day-actions .btn{min-width:0;white-space:nowrap;padding:9px 6px;font-size:12px;min-height:40px}@media(max-width:360px){.day-actions .btn{font-size:11px;padding:8px 4px}.topline{gap:6px}}
+    .buttons{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.buttons .btn{padding:10px 6px;font-size:14px;min-height:44px}.app-pay{background:#626b75;color:#fff}.app-pay-options{margin-top:8px}.app-pay-options .btn{padding:10px 4px;font-size:13px;min-height:44px}.btn{border:0;border-radius:11px;padding:14px 10px;font-size:16px;font-weight:750;min-height:48px;cursor:pointer}.cash{background:#35d653;color:#000}.cardpay{background:#25a9f0;color:#000}.secondary{background:#f4f5f7;color:var(--ink);border:1px solid var(--line);padding:10px 12px;font-size:14px;min-height:40px}.day-actions{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:0 0 auto;min-width:0}.day-actions .btn{min-width:0;white-space:nowrap;padding:9px 6px;font-size:12px;min-height:40px}@media(max-width:360px){.day-actions .btn{font-size:11px;padding:8px 4px}.topline{gap:6px}}
     .hint{font-size:13px;line-height:1.5;color:var(--muted);margin:10px 1px 0}.service,.historyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f2}.service:last-child,.historyrow:last-child{border-bottom:0}.service strong,.historyrow strong{white-space:nowrap}.service-actions{display:flex;align-items:center;gap:8px}.delete-archive{position:absolute;right:4px;top:2px;z-index:10;border:0;background:transparent;color:#b5a1a1;border-radius:4px;padding:0;font-size:10px;line-height:1;min-width:28px;min-height:28px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.8;touch-action:manipulation}.delete-service{border:0;background:#f7eeee;color:#8b7777;border-radius:5px;padding:0;font-weight:600;font-size:8px;line-height:1;min-width:14px;min-height:14px;width:14px;height:14px;cursor:pointer}.sub{display:block;font-size:13px;color:var(--muted);margin-top:3px}.week{background:#fff9e5;border-color:#f2e5b5}.week .value{font-size:25px}
     .pending-days-label{display:block;margin:4px 0 2px;font-size:14px;font-weight:650;color:var(--muted)}
     .closed-week-item{margin:5px 0;border:1px solid #f2e5b5;border-radius:11px;background:#fffaf0;overflow:hidden}
@@ -393,6 +393,7 @@
   <label class="label" for="amount">Importe del servicio (€)</label>
   <input id="amount" class="input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ej. 18,50">
   <div class="buttons"><button class="btn cash" id="addCash">Efectivo</button><button class="btn cardpay" id="addCard">Tarjeta</button><button class="btn app-pay" id="addApp">Vía App</button></div>
+  <div class="buttons app-pay-options" id="appPayOptions" style="display:none"><button class="btn cardpay" id="appPayCard" type="button">Tarjeta</button><button class="btn cash" id="appPayCash" type="button">Efectivo</button><button class="btn app-pay" id="appPayPlatform" type="button">Cobrado por la App</button></div>
 </section>
       <section class="grid">
         <div class="metric"><div class="label">FACTURADO HOY</div><div class="value" id="billed">0,00 €</div></div>
@@ -616,7 +617,8 @@
     const totals=d=>{let ss=d.services||[],b=ss.reduce((a,x)=>a+(+x.amount||0),0),c=ss.filter(x=>x.pay==='Efectivo').reduce((a,x)=>a+(+x.amount||0),0),card=ss.filter(x=>x.pay==='Tarjeta').reduce((a,x)=>a+(+x.amount||0),0),app=ss.filter(x=>String(x.pay||'').startsWith('Vía App')).reduce((a,x)=>a+(+x.amount||0),0),p=getPercent(b);return {billed:b,cash:c,card,app,pct:p,profit:Math.round(b*p*100)/100}};
     const save=()=>{localStorage.setItem(STORE,JSON.stringify(state));render()};
     function add(pay){if(!state.dayOpen){alert('Primero pulsa «Abrir nuevo día» para comenzar la jornada.');return}let a=Math.round(+$('amount').value*100)/100;if(!(a>0)){alert('Introduce un importe válido.');$('amount').focus();return}state.current.services.push({amount:a,pay,time:new Date().toISOString()});$('amount').value='';save()}
-    function addApp(){if(!state.dayOpen){alert('Primero pulsa «Abrir nuevo día» para comenzar la jornada.');return}let pay;if(confirm('¿El pasajero ha pagado DIRECTAMENTE CON TARJETA?\n\nAceptar = Tarjeta\nCancelar = Ver siguiente opción'))pay='Vía App · Tarjeta';else if(confirm('¿El pasajero ha pagado DIRECTAMENTE EN EFECTIVO?\n\nAceptar = Efectivo\nCancelar = Cobrado por la App'))pay='Vía App · Efectivo';else pay='Vía App · Cobrado por la App';add(pay)}
+    function addApp(){if(!state.dayOpen){alert('Primero pulsa «Abrir nuevo día» para comenzar la jornada.');return}$('appPayOptions').style.display='grid'}
+    function chooseAppPay(pay){const before=state.current.services.length;add(pay);if(state.current.services.length>before)$('appPayOptions').style.display='none'}
     function closeDay(){if(!state.dayOpen){alert('No hay un día abierto para cerrar.');return}if(!state.current.services.length){alert('Añade al menos un servicio antes de cerrar el día.');return}if(!confirm('¿Cerrar esta jornada y guardarla?'))return;state.days.push({id:makeId('day'),date:state.current.date,closedAt:new Date().toISOString(),services:state.current.services.map(x=>({...x}))});state.current={date:state.current.date,services:[]};state.dayOpen=false;save()}
     function openNewDay(){
 if(state.current.services.length>0){
@@ -804,7 +806,7 @@ return ordered.map(x=>{
       return `<details style="padding:10px 0;border-bottom:2px solid #cfd5de"><summary style="font-size:20px;font-weight:800;color:var(--ink)"><strong>Año ${year}</strong></summary><div style="padding-left:10px;margin-top:8px">${monthsHtml}</div></details>`;
     }).join('') : '<div class="empty">Todavía no hay meses cerrados.</div>';
     bindAppDetailButtons($('monthHistory'));}
-    $('closeWeek').onclick=closeWeek;$('closeDay').onclick=closeDay;$('openNewDay').onclick=openNewDay;$('closeMonth').onclick=closeMonth;$('addCash').onclick=()=>add('Efectivo');$('addCard').onclick=()=>add('Tarjeta');$('addApp').onclick=addApp;$('amount').onkeydown=e=>{if(e.key==='Enter')add('Efectivo')};$('openSummaries').onclick=()=>{$('mainView').style.display='none';$('summaryView').style.display='block';window.scrollTo(0,0)};$('backMain').onclick=()=>{$('summaryView').style.display='none';$('mainView').style.display='block';window.scrollTo(0,0)};
+    $('closeWeek').onclick=closeWeek;$('closeDay').onclick=closeDay;$('openNewDay').onclick=openNewDay;$('closeMonth').onclick=closeMonth;$('addCash').onclick=()=>add('Efectivo');$('addCard').onclick=()=>add('Tarjeta');$('addApp').onclick=addApp;$('appPayCard').onclick=()=>chooseAppPay('Vía App · Tarjeta');$('appPayCash').onclick=()=>chooseAppPay('Vía App · Efectivo');$('appPayPlatform').onclick=()=>chooseAppPay('Vía App · Cobrado por la App');$('amount').onkeydown=e=>{if(e.key==='Enter')add('Efectivo')};$('openSummaries').onclick=()=>{$('mainView').style.display='none';$('summaryView').style.display='block';window.scrollTo(0,0)};$('backMain').onclick=()=>{$('summaryView').style.display='none';$('mainView').style.display='block';window.scrollTo(0,0)};
      $('openPercentConfig').onclick=openPercentConfig;
      $('addPercentTier').onclick=()=>{
        const current=[...$('percentRows').querySelectorAll('[data-tier-row]')];
