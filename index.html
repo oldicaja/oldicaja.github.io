@@ -848,18 +848,9 @@ return ordered.map(x=>{
      $('openPercentConfig').onclick=openPercentConfig;
      $('addPercentTier').onclick=()=>{
        const current=[...$('percentRows').querySelectorAll('[data-tier-row]')];
-       if(current.length){
-         const last=current[current.length-1];
-         const lastTo=last.querySelector('[data-to]');
-         if(lastTo.value.trim()===''){
-           const from=Number(last.querySelector('[data-from]').value)||0;
-           lastTo.value=(from+239).toFixed(2);
-         }
-       }
        const row=document.createElement('div');row.className='percent-tier';row.setAttribute('data-tier-row',String(current.length));
        row.innerHTML='<label><span class="label">Desde (€)</span><input class="input percent-input" data-from type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 480"></label><label><span class="label">Hasta (€)</span><input class="input percent-input" data-to type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sin límite"></label><label><span class="label">Porcentaje (%)</span><input class="input percent-input" data-pct type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Ej. 50"></label><button class="percent-remove" type="button" data-remove-tier aria-label="Eliminar tramo">×</button>';
        $('percentRows').appendChild(row);row.querySelector('[data-remove-tier]').onclick=()=>row.remove();
-       if(current.length){const prev=current[current.length-1],v=Number(prev.querySelector('[data-to]').value);if(Number.isFinite(v))row.querySelector('[data-from]').value=(v+1).toFixed(2);}
        row.querySelector('[data-from]').focus();
      };
      $('cancelPercentConfig').onclick=closePercentConfig;$('savePercentConfig').onclick=savePercentConfig;$('closeAppDetails').onclick=closeAppDetails;$('appDetailsModal').addEventListener('click',e=>{if(e.target===$('appDetailsModal'))closeAppDetails()});
