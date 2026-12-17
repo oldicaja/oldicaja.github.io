@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#111827">
   <meta name="description" content="OLDI Caja Pública: control diario de servicios, efectivo y ganancias.">
-  <meta name="oldi-build" content="2026-12-17-public-09">
+  <meta name="oldi-build" content="2026-12-17-public-10">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -385,7 +385,7 @@
     <section id="mainView">
       <section class="card">
         <div class="topline">
-          <div style="min-width:0;flex:1"><div class="label">DÍA ACTIVO</div><div id="activeDate" class="datevalue">—</div></div>
+          <div style="min-width:0;flex:1"><div class="label" id="activeDayLabel">JORNADA</div><div id="activeDate" class="datevalue">—</div></div>
           <div class="day-actions"><button class="btn secondary" id="closeDay">Cerrar día</button><button class="btn secondary" id="openNewDay">Abrir nuevo día</button></div>
         </div>
       </section>
@@ -629,7 +629,7 @@
     const dateLabel=d=>{let x=new Date(d+'T12:00:00'),w=x.toLocaleDateString('es-ES',{weekday:'long'});return w[0].toUpperCase()+w.slice(1)+` ${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`};
     const parse=()=>{try{return JSON.parse(localStorage.getItem(STORE))}catch(e){return null}};
     let state=parse()||{current:{date:localDate(),services:[]},days:[],weeks:[],months:[],periodStart:localDate(),dayOpen:false};
-    if(!state.current||!Array.isArray(state.current.services))state.current={date:localDate(),services:[]};for(let k of ['days','weeks','months'])if(!Array.isArray(state[k]))state[k]=[];if(!state.periodStart)state.periodStart=localDate();if(typeof state.dayOpen!=='boolean')state.dayOpen=true;state.archivedDayIds=[];if(!state.settings||typeof state.settings!=='object')state.settings={};if(!Array.isArray(state.settings.percentTiers)){state.settings.percentTiers=[];if(Number.isFinite(+state.settings.customPercent)&&state.settings.customPercent!==null){state.settings.percentTiers=[{from:0,pct:Math.max(0,Math.min(100,+state.settings.customPercent))}];} }state.settings.customPercent=null;
+    if(!state.current||!Array.isArray(state.current.services))state.current={date:localDate(),services:[]};for(let k of ['days','weeks','months'])if(!Array.isArray(state[k]))state[k]=[];if(!state.periodStart)state.periodStart=localDate();if(typeof state.dayOpen!=='boolean')state.dayOpen=state.current.services.length>0;if(state.dayOpen&&state.current.services.length===0&&state.current.date!==localDate()){state.dayOpen=false;state.current={date:localDate(),services:[]};}state.archivedDayIds=[];if(!state.settings||typeof state.settings!=='object')state.settings={};if(!Array.isArray(state.settings.percentTiers)){state.settings.percentTiers=[];}state.settings.customPercent=null;
     const hasPercentConfig=()=>Array.isArray(state.settings.percentTiers)&&state.settings.percentTiers.length>0&&state.settings.percentTiers.every(t=>Number.isFinite(Number(t.pct))&&Number(t.pct)>0&&Number(t.pct)<=100);
     const getPercent=b=>{const tiers=Array.isArray(state.settings.percentTiers)?state.settings.percentTiers.slice().sort((a,b)=>Number(a.from)-Number(b.from)):[];if(tiers.length){let chosen=tiers[0];for(const tier of tiers){if(b>=Number(tier.from))chosen=tier;else break;}return Math.max(0,Math.min(1,Number(chosen.pct)/100));}return 0;};
     const totals=d=>{let ss=d.services||[],b=ss.reduce((a,x)=>a+(+x.amount||0),0),c=ss.filter(x=>x.pay==='Efectivo'||x.pay==='Vía App · Efectivo').reduce((a,x)=>a+(+x.amount||0),0),card=ss.filter(x=>x.pay==='Tarjeta').reduce((a,x)=>a+(+x.amount||0),0),app=ss.filter(x=>String(x.pay||'').startsWith('Vía App')).reduce((a,x)=>a+(+x.amount||0),0),p=getPercent(b);return {billed:b,cash:c,card,app,pct:p,profit:Math.round(b*p*100)/100}};
@@ -737,7 +737,7 @@ save();
       const rows=$('percentRows');
       let tiers=Array.isArray(state.settings.percentTiers)?state.settings.percentTiers.slice().sort((a,b)=>Number(a.from)-Number(b.from)):[];
       if(!tiers.length) tiers=[{from:0,to:null,pct:0}];
-      tiers=tiers.map((tier,i)=>({...tier,to:tier.to!==undefined?tier.to:(i<tiers.length-1?Math.round((Number(tiers[i+1].from)-0.01)*100)/100:null)}));
+      tiers=tiers.map((tier,i)=>({...tier,to:tier.to!==undefined?tier.to:(i<tiers.length-1?Math.round((Number(tiers[i+1].from)-1.00)*100)/100:null)}));
       rows.innerHTML=tiers.map((tier,i)=>`<div class="percent-tier" data-tier-row="${i}">
         <label><span class="label">Desde (€)</span><input class="input percent-input" data-from type="number" min="0" step="0.01" inputmode="decimal" value="${tier.from??''}" placeholder="Ej. 0"></label>
         <label><span class="label">Hasta (€)</span><input class="input percent-input" data-to type="number" min="0" step="0.01" inputmode="decimal" value="${tier.to??''}" placeholder="Sin límite"></label>
@@ -767,9 +767,9 @@ save();
         if(to!==null&&(!Number.isFinite(to)||to<from)){alert('El importe «Hasta» debe ser igual o superior a «Desde».');return;}
         if(!pctRaw||!Number.isFinite(pct)||pct<=0||pct>100){alert('Elige un porcentaje superior a 0 y hasta 100 en cada tramo.');return;}
         if(i===0&&from!==0){alert('El primer tramo debe comenzar en 0 €.');return;}
-        if(i>0){const prev=tiers[i-1];if(prev.to===null){alert('Completa el importe «Hasta» del tramo anterior antes de añadir otro.');return;}if(Math.round(from*100)!==Math.round(prev.to*100)+1){alert('Los tramos deben continuar uno justo después del otro, sin huecos ni solapamientos.');return;}}
+        if(i>0){const prev=tiers[i-1];if(prev.to===null){alert('Completa el importe «Hasta» del tramo anterior antes de añadir otro.');return;}if(Math.round(from*100)!==Math.round(prev.to*100)+100){alert('El siguiente tramo debe comenzar un euro después del importe «Hasta».');return;}}
         if(i<rows.length-1&&to===null){alert('Solo el último tramo puede quedar «Sin límite».');return;}
-        if(i<rows.length-1&&Math.round(to*100)+1!==Math.round(Number(rows[i+1].querySelector('[data-from]').value)*100)){alert('El siguiente tramo debe comenzar un céntimo después del importe «Hasta».');return;}
+        if(i<rows.length-1&&Math.round(to*100)+100!==Math.round(Number(rows[i+1].querySelector('[data-from]').value)*100)){alert('El siguiente tramo debe comenzar un euro después del importe «Hasta».');return;}
         tiers.push({from:Math.round(from*100)/100,to:to===null?null:Math.round(to*100)/100,pct});
       }
       if(tiers[tiers.length-1].to!==null){alert('Deja el último tramo «Hasta» vacío para indicar que no tiene límite.');return;}
@@ -790,7 +790,7 @@ save();
       $('appDetailsModal').classList.add('show');$('appDetailsModal').setAttribute('aria-hidden','false');
     }
     function closeAppDetails(){$('appDetailsModal').classList.remove('show');$('appDetailsModal').setAttribute('aria-hidden','true')}
-    function render(){let d=state.current,t=totals(d);$('activeDate').textContent=dateLabel(d.date);$('billed').textContent=euro(t.billed);$('cashTotal').textContent=euro(t.cash);$('pct').textContent=state.settings.percentTiers.length?Number((t.pct*100).toFixed(1)).toLocaleString('es-ES')+' %':'Sin configurar';$('openPercentConfig').textContent=state.settings.percentTiers.length?'Editar porcentaje':'Configurar porcentaje';$('profit').textContent=euro(t.profit);$('appTotalToday').textContent=euro(t.app);$('appDetailsToday').onclick=()=>openAppDetails(d,dateLabel(d.date));
+    function render(){let d=state.current,t=totals(d);$('activeDayLabel').textContent=state.dayOpen?'DÍA ACTIVO':'DÍA SIN ABRIR';$('activeDate').textContent=state.dayOpen?dateLabel(d.date):'Pulsa «Abrir nuevo día» para comenzar';$('billed').textContent=euro(t.billed);$('cashTotal').textContent=euro(t.cash);$('pct').textContent=state.settings.percentTiers.length?Number((t.pct*100).toFixed(1)).toLocaleString('es-ES')+' %':'Sin configurar';$('openPercentConfig').textContent=state.settings.percentTiers.length?'Editar porcentaje':'Configurar porcentaje';$('profit').textContent=euro(t.profit);$('appTotalToday').textContent=euro(t.app);$('appDetailsToday').onclick=()=>openAppDetails(d,dateLabel(d.date));
     let weekDays=state.days.filter(x=>x.date>=state.periodStart&&!state.archivedDayIds?.includes(x.id)).concat(d.services.length?[d]:[]);$('weekProfit').textContent=euro(weekDays.reduce((a,x)=>a+totals(x).profit,0));$('weekCash').textContent=euro(weekDays.reduce((a,x)=>a+totals(x).cash,0));
     $('services').innerHTML=d.services.length?d.services.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="service"><span>${i+1}. ${x.pay}<span class="sub">${x.time?new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''}</span></span><div class="service-actions"><strong>${euro(x.amount)}</strong><button class="delete-service" data-delete="${i}" aria-label="Eliminar servicio ${i+1}" title="Eliminar servicio">🗑️</button></div></div>`).join(''):'<div class="empty">Todavía no has añadido servicios.</div>';
     $('services').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{let i=+b.dataset.delete;if(confirm(`¿Eliminar el servicio de ${euro(d.services[i].amount)}?`)){d.services.splice(i,1);save()}});
@@ -853,13 +853,13 @@ return ordered.map(x=>{
          const lastTo=last.querySelector('[data-to]');
          if(lastTo.value.trim()===''){
            const from=Number(last.querySelector('[data-from]').value)||0;
-           lastTo.value=(from+239.99).toFixed(2);
+           lastTo.value=(from+239).toFixed(2);
          }
        }
        const row=document.createElement('div');row.className='percent-tier';row.setAttribute('data-tier-row',String(current.length));
        row.innerHTML='<label><span class="label">Desde (€)</span><input class="input percent-input" data-from type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 480"></label><label><span class="label">Hasta (€)</span><input class="input percent-input" data-to type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sin límite"></label><label><span class="label">Porcentaje (%)</span><input class="input percent-input" data-pct type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Ej. 50"></label><button class="percent-remove" type="button" data-remove-tier aria-label="Eliminar tramo">×</button>';
        $('percentRows').appendChild(row);row.querySelector('[data-remove-tier]').onclick=()=>row.remove();
-       if(current.length){const prev=current[current.length-1],v=Number(prev.querySelector('[data-to]').value);if(Number.isFinite(v))row.querySelector('[data-from]').value=(v+0.01).toFixed(2);}
+       if(current.length){const prev=current[current.length-1],v=Number(prev.querySelector('[data-to]').value);if(Number.isFinite(v))row.querySelector('[data-from]').value=(v+1).toFixed(2);}
        row.querySelector('[data-from]').focus();
      };
      $('cancelPercentConfig').onclick=closePercentConfig;$('savePercentConfig').onclick=savePercentConfig;$('closeAppDetails').onclick=closeAppDetails;$('appDetailsModal').addEventListener('click',e=>{if(e.target===$('appDetailsModal'))closeAppDetails()});
