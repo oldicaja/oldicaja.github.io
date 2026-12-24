@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#111827">
   <meta name="description" content="OLDI Caja Pública: control diario de servicios, efectivo y ganancias.">
-  <meta name="oldi-build" content="2026-12-17-public-11">
+  <meta name="oldi-build" content="2026-12-17-public-12">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -422,7 +422,7 @@
 
     <section id="summaryView" style="display:none">
       <section class="card"><div class="topline"><h2><span aria-hidden="true">📊</span> Resúmenes e historial</h2><button class="btn secondary" id="backMain">Volver</button></div></section>
-      <section class="card"><h2>Mes en curso</h2><div class="grid"><div><div class="label">GANANCIA LIMPIA</div><div class="value" id="monthProfit">0,00 €</div></div></div><p class="hint" id="monthDates"></p><button class="btn secondary" id="closeMonth">Cerrar mes / Nuevo mes</button></section>
+      <section class="card"><h2>Mes en curso</h2><div class="grid"><div><div class="label">GANANCIA LIMPIA</div><div class="value" id="monthProfit">0,00 €</div></div><div><div class="label">FACTURACIÓN BRUTA HASTA HOY</div><div class="value" id="monthBilled">0,00 €</div></div></div><p class="hint" id="monthDates"></p><button class="btn secondary" id="closeMonth">Cerrar mes / Nuevo mes</button></section>
       <section class="card"><h2>Días y semanas cerradas</h2><div id="history" class="empty">Los días que cierres aparecerán aquí inmediatamente; al cerrar la semana, se agruparán.</div></section>
       <div id="weekHistorySummary" style="display:none"></div>
       <section class="card"><h2>Meses cerrados</h2><div id="monthHistory" class="empty">Todavía no hay meses cerrados.</div></section>
@@ -794,7 +794,7 @@ save();
     let weekDays=state.days.filter(x=>x.date>=state.periodStart&&!state.archivedDayIds?.includes(x.id)).concat(d.services.length?[d]:[]);$('weekProfit').textContent=euro(weekDays.reduce((a,x)=>a+totals(x).profit,0));$('weekCash').textContent=euro(weekDays.reduce((a,x)=>a+totals(x).cash,0));
     $('services').innerHTML=d.services.length?d.services.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="service"><span>${i+1}. ${x.pay}<span class="sub">${x.time?new Date(x.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''}</span></span><div class="service-actions"><strong>${euro(x.amount)}</strong><button class="delete-service" data-delete="${i}" aria-label="Eliminar servicio ${i+1}" title="Eliminar servicio">🗑️</button></div></div>`).join(''):'<div class="empty">Todavía no has añadido servicios.</div>';
     $('services').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{let i=+b.dataset.delete;if(confirm(`¿Eliminar el servicio de ${euro(d.services[i].amount)}?`)){d.services.splice(i,1);save()}});
-    let m=monthId(state.periodStart),pendingDays=state.days.filter(x=>monthId(x.date)===m),closedWeekDays=state.weeks.flatMap(w=>w.days||[]).filter(x=>monthId(x.date)===m),md=closedWeekDays.concat(pendingDays),mt=md.reduce((a,x)=>{let z=totals(x);a.profit+=z.profit;a.cash+=z.cash;return a},{profit:0,cash:0});$('monthProfit').textContent=euro(mt.profit);$('monthDates').textContent=`Periodo iniciado: ${dateLabel(state.periodStart)} · Mes de referencia: ${m}`;
+    let m=monthId(state.periodStart),pendingDays=state.days.filter(x=>monthId(x.date)===m),closedWeekDays=state.weeks.flatMap(w=>w.days||[]).filter(x=>monthId(x.date)===m),md=closedWeekDays.concat(pendingDays),mt=md.reduce((a,x)=>{let z=totals(x);a.profit+=z.profit;a.cash+=z.cash;a.billed+=z.billed;return a},{profit:0,cash:0,billed:0});if(d.date&&monthId(d.date)===m&&d.services.length){mt.billed+=totals(d).billed}$('monthProfit').textContent=euro(mt.profit);$('monthBilled').textContent=euro(mt.billed);$('monthDates').textContent=`Periodo iniciado: ${dateLabel(state.periodStart)} · Mes de referencia: ${m}`;
     const renderDayList=(list,hideCloseNumber=false)=>{
      
 const ordered=list.map((x,i)=>({...x,_order:i})).sort((a,b)=>
@@ -839,7 +839,7 @@ return ordered.map(x=>{
           const wc=(w.days||[]).reduce((a,d)=>a+totals(d).cash,0);
           return `<details style="padding:8px 0"><summary><strong>Semana · ${dateLabel(w.start)} – ${dateLabel(w.end)}</strong><span class="sub">${(w.days||[]).length} cierres · Efectivo semanal ${euro(w.cash||wc)} · Ganancia ${euro(w.profit)}</span></summary><div style="padding-left:10px">${renderDayList(w.days||[],true)}</div></details>`;
         }).join('');
-        return `<div style="border-bottom:1px solid #edf0f2"><details style="padding:10px 0"><summary class="historyrow" style="justify-content:flex-start"><strong>${monthLabel(x.month)}</strong><span class="sub">Ganancia ${euro(x.profit)}</span></summary><div style="padding-left:10px">${weeksHtml}${(x.days||[]).length?`<strong>Cierres diarios sueltos</strong>${renderDayList(x.days,true)}`:''}${!weeksHtml&&!(x.days||[]).length?'<span class="sub">Este archivo antiguo solo conserva el resumen, no el detalle de los servicios.</span>':''}</div></details></div>`;
+        return `<div style="border-bottom:1px solid #edf0f2"><details style="padding:10px 0"><summary class="historyrow" style="justify-content:flex-start"><strong>${monthLabel(x.month)}</strong><span class="sub">Facturación bruta ${euro(x.billed||0)} · Ganancia ${euro(x.profit)}</span></summary><div style="padding-left:10px">${weeksHtml}${(x.days||[]).length?`<strong>Cierres diarios sueltos</strong>${renderDayList(x.days,true)}`:''}${!weeksHtml&&!(x.days||[]).length?'<span class="sub">Este archivo antiguo solo conserva el resumen, no el detalle de los servicios.</span>':''}</div></details></div>`;
       }).join('');
       return `<details style="padding:10px 0;border-bottom:2px solid #cfd5de"><summary style="font-size:20px;font-weight:800;color:var(--ink)"><strong>Año ${year}</strong></summary><div style="padding-left:10px;margin-top:8px">${monthsHtml}</div></details>`;
     }).join('') : '<div class="empty">Todavía no hay meses cerrados.</div>';
