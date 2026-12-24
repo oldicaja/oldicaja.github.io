@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#111827">
   <meta name="description" content="OLDI Caja Pública: control diario de servicios, efectivo y ganancias.">
-  <meta name="oldi-build" content="2026-12-17-public-14">
+  <meta name="oldi-build" content="2026-12-17-public-15">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -343,6 +343,31 @@
     @media(max-width:390px){.percent-tier{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr)) 25px}.percent-tier[data-tier-row="0"]{grid-template-columns:repeat(3,minmax(0,1fr))}.percent-tier .label{font-size:10px}.percent-tier .input{font-size:13px;padding:8px 4px;min-height:42px}.percent-remove{padding:0 4px;min-height:40px}.percent-choice-hint{font-size:9px}}
 
   </style>
+
+<style>
+/* Distribución de la tarjeta Mes en curso: solo presentación */
+.month-current-head{
+  display:grid;
+  grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);
+  align-items:start;
+  column-gap:8px;
+}
+.month-current-head h2{margin:0}
+.month-billed-heading{
+  white-space:nowrap;
+  text-align:left;
+}
+.month-current-values{
+  display:grid;
+  grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);
+  align-items:end;
+  column-gap:8px;
+  margin-top:4px;
+}
+.month-profit-block,.month-billed-block{min-width:0}
+.month-billed-block .value{margin-top:0}
+</style>
+
 </head>
 <body>
 
@@ -422,7 +447,23 @@
 
     <section id="summaryView" style="display:none">
       <section class="card"><div class="topline"><h2><span aria-hidden="true">📊</span> Resúmenes e historial</h2><button class="btn secondary" id="backMain">Volver</button></div></section>
-      <section class="card"><h2>Mes en curso</h2><div class="grid"><div><div class="label">GANANCIA LIMPIA</div><div class="value" id="monthProfit">0,00 €</div></div><div><div class="label">FACTURACIÓN BRUTA HASTA HOY</div><div class="value" id="monthBilled" style="transform:translateY(5px)">0,00 €</div></div></div><p class="hint" id="monthDates"></p><button class="btn secondary" id="closeMonth">Cerrar mes / Nuevo mes</button></section>
+      <section class="card month-current-card">
+  <div class="month-current-head">
+    <h2>Mes en curso</h2>
+    <div class="label month-billed-heading">FACTURACIÓN BRUTA HASTA HOY</div>
+  </div>
+  <div class="month-current-values">
+    <div class="month-profit-block">
+      <div class="label">GANANCIA LIMPIA</div>
+      <div class="value" id="monthProfit">0,00 €</div>
+    </div>
+    <div class="month-billed-block">
+      <div class="value" id="monthBilled">0,00 €</div>
+    </div>
+  </div>
+  <p class="hint" id="monthDates"></p>
+  <button class="btn secondary" id="closeMonth">Cerrar mes / Nuevo mes</button>
+</section>
       <section class="card"><h2>Días y semanas cerradas</h2><div id="history" class="empty">Los días que cierres aparecerán aquí inmediatamente; al cerrar la semana, se agruparán.</div></section>
       <div id="weekHistorySummary" style="display:none"></div>
       <section class="card"><h2>Meses cerrados</h2><div id="monthHistory" class="empty">Todavía no hay meses cerrados.</div></section>
